@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodExpress | Simulación de Comida a Domicilio</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- ESTILOS GENERALES Y CONFIGURACIÓN --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: #f4f4f4;
+            color: #222;
+            overflow-x: hidden;
+            transition: .3s;
+        }
+
+        body.dark {
+            background: #121212;
+            color: white;
+        }
+
+        body.dark h3, body.dark p, body.dark h2, body.dark h4 {
+            color: #ddd;
+        }
+
+        /* --- HEADER Y NAVEGACIÓN --- */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            background: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 60px;
+            box-shadow: 0 5px 20px rgba(0,0,0,.08);
+            z-index: 999;
+            transition: .3s;
+        }
+
+        body.dark header {
+            background: #1e1e1e;
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: 800;
+            color: #ff5722;
+        }
+
+        .logo span {
+            color: #222;
+        }
+
+        body.dark .logo span {
+            color: white;
+        }
+
+        nav {
+            display: flex;
+            gap: 30px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #444;
+            font-weight: 500;
+            transition: .3s;
+        }
+
+        body.dark nav a {
+            color: white;
+        }
+
+        nav a:hover {
+            color: #ff5722;
+        }
+
+        .icons {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .icon-btn {
+            font-size: 25px;
+            cursor: pointer;
+            position: relative;
+            user-select: none;
+        }
+
+        #cartCounter {
+            position: absolute;
+            top: -8px;
+            right: -10px;
+            background: red;
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        /* --- HERO SECCIÓN --- */
+        .hero {
+            margin-top: 80px;
+            min-height: 650px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 70px;
+            background: linear-gradient(135deg, #ff7043, #ff9800);
+            color: white;
+        }
+
+        .hero-text {
+            width: 50%;
+        }
+
+        .hero-text h1 {
+            font-size: 65px;
+            line-height: 75px;
+            margin-bottom: 20px;
+        }
+
+        .hero-text p {
+            font-size: 20px;
+            line-height: 35px;
+            margin-bottom: 35px;
+        }
+
+        .search {
+            display: flex;
+            background: white;
+            padding: 10px;
+            border-radius: 60px;
+            max-width: 650px;
+        }
+
+        .search input {
+            flex: 1;
+            border: none;
+            outline: none;
+            padding-left: 20px;
+            font-size: 18px;
+        }
+
+        body.dark .search input {
+            color: #222;
+        }
+
+        .search button {
+            border: none;
+            background: #ff5722;
+            color: white;
+            padding: 15px 35px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 17px;
+            transition: .3s;
+        }
+
+        .search button:hover {
+            background: #e64a19;
+        }
+
+        .hero-image {
+            width: 40%;
+            display: flex;
+            justify-content: center;
+        }
+
+        .hero-image img {
+            width: 100%;
+            max-width: 450px;
+            border-radius: 30px;
+            box-shadow: 0 15px 30px rgba(0,0,0,.2);
+            animation: flotar 3s infinite ease-in-out;
+        }
+
+        @keyframes flotar {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0); }
+        }
+
+        /* --- SECCIONES, CATEGORÍAS Y PRODUCTOS --- */
+        section {
+            padding: 80px 60px;
+        }
+
+        .title {
+            text-align: center;
+            font-size: 40px;
+            margin-bottom: 50px;
+        }
+
+        .categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 20px;
+        }
+
+        .category {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: .3s;
+            box-shadow: 0 10px 25px rgba(0,0,0,.08);
+        }
+
+        body.dark .category {
+            background: #222;
+        }
+
+        .category:hover {
+            transform: translateY(-10px);
+            border: 2px solid #ff5722;
+        }
+
+        .category .cat-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 35px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,.08);
+            transition: .3s;
+            position: relative;
+        }
+
+        body.dark .card {
+            background: #222;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+        }
+
+        .card img {
+            width: 100%;
+            height: 230px;
+            object-fit: cover;
+        }
+
+        .favorite {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            width: 45px;
+            height: 45px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 22px;
+            box-shadow: 0 5px 15px rgba(0,0,0,.2);
+            user-select: none;
+            z-index: 10;
+        }
+
+        .info {
+            padding: 25px;
+        }
+
+        .price {
+            font-size: 28px;
+            color: #ff5722;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .buttons button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: .3s;
+        }
+
+        .buy {
+            background: #ff5722;
+            color: white;
+        }
+
+        .buy:hover {
+            background: #e64a19;
+        }
+
+        .cart {
+            background: #222;
+            color: white;
+        }
+
+        body.dark .cart {
+            background: #444;
+        }
+
+        .cart:hover {
+            background: black;
+        }
+
+        /* --- TESTIMONIOS --- */
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .testimonial-card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,.05);
+            border-left: 5px solid #ff5722;
+        }
+
+        body.dark .testimonial-card {
+            background: #222;
+        }
+
+        .stars {
+            color: #ff9800;
+            margin-bottom: 10px;
+        }
+
+        /* --- CONTACTO --- */
+        .contact-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 40px;
+        }
+
+        .contact-info {
+            font-size: 18px;
+            line-height: 35px;
+        }
+
+        #contactForm {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        #contactForm input, #contactForm textarea {
+            padding: 16px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            font-size: 16px;
+            outline: none;
+        }
+
+        body.dark #contactForm input, body.dark #contactForm textarea {
+            background: #222;
+            color: white;
+            border-color: #444;
+        }
+
+        #contactForm button {
+            padding: 16px;
+            background: #ff5722;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        /* --- PANEL DEL CARRITO --- */
+        #cartPanel {
+            position: fixed;
+            top: 0;
+            right: -420px;
+            width: 400px;
+            height: 100%;
+            background: white;
+            box-shadow: -5px 0 25px rgba(0,0,0,.2);
+            z-index: 2000;
+            transition: .4s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        body.dark #cartPanel {
+            background: #1d1d1d;
+        }
+
+        #cartPanel.active {
+            right: 0;
+        }
+
+        .cart-header {
+            padding: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 22px;
+            font-weight: bold;
+            border-bottom: 1px solid #ddd;
+        }
+
+        #cartItems {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        body.dark .cart-item {
+            border-color: #333;
+        }
+
+        .cart-item-remove {
+            color: #ef4444;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .cart-footer {
+            padding: 20px;
+            border-top: 1px solid #ddd;
+        }
+
+        .total {
+            font-size: 25px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .checkout {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            background: #ff5722;
+            color: white;
+            font-size: 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .closeCart {
+            cursor: pointer;
+            font-size: 28px;
+        }
+
+        /* --- MODAL DE COMPRA --- */
+        .modal {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,.6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 5000;
+        }
+
+        .modal-box {
+            background: white;
+            width: 440px;
+            padding: 30px;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        body.dark .modal-box {
+            background: #222;
+            color: white;
+        }
+
+        .modal-box input, .modal-box select {
+            padding: 14px;
+            font-size: 16px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            outline: none;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        body.dark .modal-box input, body.dark .modal-box select {
+            background: #333;
+            color: white;
+            border-color: #444;
+        }
+
+        .coupon-section {
+            display: flex;
+            gap: 10px;
+        }
+
+        .coupon-section button {
+            padding: 10px 15px;
+            background: #222;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            cursor: pointer;
+            font-size: 17px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .cancelar {
+            background: #555;
+            color: white;
+        }
+
+        .confirmar {
+            background: #ff5722;
+            color: white;
+        }
+
+        /* --- TOAST NOTIFICACIÓN --- */
+        #toast {
+            position: fixed;
+            top: 100px;
+            right: -400px;
+            background: #22c55e;
+            color: white;
+            padding: 18px 30px;
+            border-radius: 12px;
+            font-weight: bold;
+            transition: .5s;
+            z-index: 6000;
+        }
+
+        #toast.show {
+            right: 30px;
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            background: #222;
+            color: white;
+            padding: 70px 60px;
+            margin-top: 70px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+        }
+
+        .footer-grid a {
+            display: block;
+            margin: 10px 0;
+            color: white;
+            text-decoration: none;
+        }
+
+        .footer-grid a:hover {
+            color: #ff9800;
+        }
+
+        /* --- MEDIA QUERIES --- */
+        @media(max-width: 900px) {
+            header { padding: 20px; }
+            nav { display: none; }
+            .hero { flex-direction: column; text-align: center; padding: 40px 20px; }
+            .hero-text { width: 100%; }
+            .hero-image { width: 100%; margin-top: 40px; }
+            .search { max-width: 100%; }
+            #cartPanel { width: 100%; }
+            .contact-container { grid-template-columns: 1fr; }
+            .modal-box { width: 95%; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">🍔 Food<span>Express</span></div>
+        <nav>
+            <a href="#inicio">Inicio</a>
+            <a href="#categorias">Categorías</a>
+            <a href="#productos">Productos</a>
+            <a href="#testimonios">Reseñas</a>
+            <a href="#contacto">Contacto</a>
+        </nav>
+        <div class="icons">
+            <div class="icon-btn" onclick="toggleDark()">🌙</div>
+            <div class="icon-btn" onclick="toggleCart()">
+                🛒 <span id="cartCounter">0</span>
+            </div>
+        </div>
+    </header>
+
+    <div id="cartPanel">
+        <div class="cart-header">
+            <span>🛒 Mi carrito</span>
+            <span class="closeCart" onclick="toggleCart()">✖</span>
+        </div>
+        <div id="cartItems">
+            <p style="text-align:center;color:gray;">Tu carrito está vacío</p>
+        </div>
+        <div class="cart-footer">
+            <div class="total">Total: $<span id="cartTotal">0</span></div>
+            <button class="checkout" onclick="abrirCheckout()">Finalizar Compra</button>
+        </div>
+    </div>
+
+    <section class="hero" id="inicio">
+        <div class="hero-text">
+            <h1>La mejor comida hasta tu puerta</h1>
+            <p>Pizzas, hamburguesas, tacos, sushi, postres, bebidas y mucho más en un solo lugar.</p>
+            <div class="search">
+                <input type="text" id="searchBox" placeholder="Buscar tu comida favorita..." onkeyup="if(event.key === 'Enter') buscarProducto()">
+                <button onclick="buscarProducto()">Buscar</button>
+            </div>
+        </div>
+        <div class="hero-image">
+            <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&auto=format&fit=crop&q=60" alt="Banner FoodExpress">
+        </div>
+    </section>
+
+    <section id="categorias">
+        <h2 class="title">🍕 Categorías Populares</h2>
+        <div class="categories">
+            <div class="category" onclick="filtrarCategoria('all')">
+                <div class="cat-icon">✨</div>
+                <h3>Todo</h3>
+            </div>
+            <div class="category" onclick="filtrarCategoria('pizza')">
+                <div class="cat-icon">🍕</div>
+                <h3>Pizzas</h3>
+            </div>
+            <div class="category" onclick="filtrarCategoria('hamburguesa')">
+                <div class="cat-icon">🍔</div>
+                <h3>Hamburguesas</h3>
+            </div>
+            <div class="category" onclick="filtrarCategoria('tacos')">
+                <div class="cat-icon">🌮</div>
+                <h3>Tacos</h3>
+            </div>
+            <div class="category" onclick="filtrarCategoria('sushi')">
+                <div class="cat-icon">🍣</div>
+                <h3>Sushi</h3>
+            </div>
+            <div class="category" onclick="filtrarCategoria('postres')">
+                <div class="cat-icon">🍰</div>
+                <h3>Postres</h3>
+            </div>
+            <div class="category" onclick="filtrarCategoria('bebidas')">
+                <div class="cat-icon">🥤</div>
+                <h3>Bebidas</h3>
+            </div>
+        </div>
+    </section>
+
+    <section id="productos">
+        <h2 class="title">🔥 Nuestro Menú Completo</h2>
+        <div class="products" id="productsContainer">
+
+            <div class="card" data-name="Pizza Suprema" data-category="pizza" data-price="249">
+                <div class="favorite" onclick="favorito(this)">🤍</div>
+                <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500&auto=format&fit=crop&q=60" alt="Pizza Suprema">
+                <div class="info">
+                    <h3>Pizza Suprema</h3>
+                    <p>Pizza familiar con pepperoni, jamón, queso mozzarella y salsa especial.</p>
+                    <div class="price">$249</div>
+                    <div class="buttons">
+                        <button class="buy" onclick="comprarAhora('Pizza Suprema', 249)">Comprar</button>
+                        <button class="cart" onclick="agregarProducto('Pizza Suprema', 249)">🛒 Agregar</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" data-name="Pizza Cuatro Quesos" data-category="pizza" data-price="229">
+                <div class="favorite" onclick="favorito(this)">🤍</div>
+                <img src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=500&auto=format&fit=crop&q=60" alt="Pizza Cuatro Quesos">
+                <div class="info">
+                    <h3>Pizza Cuatro Quesos</h3>
+                    <p>Mezcla perfecta de queso mozzarella, cheddar, parmesano y azul.</p>
+                    <div class="price">$229</div>
+                    <div class="buttons">
+                        <button class="buy" onclick="comprarAhora('Pizza Cuatro Quesos', 229)">Comprar</button>
+                        <button class="cart" onclick="agregarProducto('Pizza Cuatro Quesos', 229)">🛒 Agregar</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" data-name="Hamburguesa Doble" data-category="hamburguesa" data-price="199">
+                <div class="favorite" onclick="favorito(this)">🤍</div>
+                <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&auto=format&fit=crop&q=60" alt="Hamburguesa Doble">
+                <div class="info">
+                    <h3>Hamburguesa Doble</h3>
+                    <p>Carne doble de res premium, tocino crujiente, queso cheddar y papas fritas.</p>
+                    <div class="price">$199</div>
+                    <div class="buttons">
+                        <button class="buy" onclick="comprarAhora('Hamburguesa Doble', 199)">Comprar</button>
+                        <button class="cart" onclick="agregarProducto('Hamburguesa Doble', 199)">🛒 Agregar</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" data-name="Burger BBQ Crujiente" data-category="hamburguesa" data-price="189">
+                <div class="favorite" onclick="favorito(this)">🤍</div>
+                <img src="https://images.unsplash.com/photo-1553979459-d2229ba7433b?w=500&auto=format&fit=crop&q=60" alt="Burger BBQ">
+                <div class="info">
+                    <h3>Burger BBQ Crujiente</h3>
+                    <p>Pollo crujiente bañado en salsa BBQ, aros de cebolla y aderezo especial.</p>
+                    <div class="price">$189</div>
+                    <div class="buttons">
+                        <button class="buy" onclick="comprarAhora('Burger BBQ Crujiente', 189)">Comprar</button>
+                        <button class="cart" onclick="agregarProducto('Burger BBQ Crujiente', 189)">🛒 Agregar</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" data-name="Tacos Mexicanos" data-category="tacos" data-price="129">
+                <div class="favorite" onclick="favorito(this)">🤍</div>
+                <img src="https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=500&auto=format&fit=crop&q=60" alt="Tacos Mexicanos">
+                <div class="info">
+                    <h3>Tacos Mexicanos</h3>
+                    <p>Orden de tres tacos de carne asada con cilantro, cebolla y salsas de la casa.</p>
+                    <div class="price">$129</div>
+                    <div class="buttons">
+                        <button class="buy" onclick="comprarAhora('Tacos Mexicanos', 129)">Comprar</button>
+                        <button class="cart" onclick="agregarProducto('Tacos Mexicanos', 129)">🛒 Agregar</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" data-name="Tacos al Pastor" data-category="tacos" data-price="139">
+                <div class="favorite" onclick="favorito(this)">🤍</div>
+                <img src="https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?w=500&auto=format&fit=crop&q=60" alt="Tacos al Pastor">
+                <div class="info">
+                    <h3>Tacos al Pastor</h3>
+                    <p>Cinco tradicionales tacos al pastor con su piña, jardín y salsa roja picante.</p>
+                    <div class="price">$139</div>
+                    <div class="buttons">
+                        <button class="buy" onclick="comprarAhora('Tacos al Pastor', 139)">Comprar</button>
+                        <button class="cart" onclick="agregarProducto('Tacos al Pastor', 139)">🛒 Agregar</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" data-name="Sushi Premium" data-category="sushi" data-price="289">
+                <div class="favorite" onclick="favorito(this)">🤍</div>
+                <img src="https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=500&auto=format&fit=crop&q=60" alt="Sushi Premium">
+                <div class="info">
+                    <h3>Sushi Premium</h3>
+                    <p>Rollos de sushi especiales rellenos de camarón, aguacate y cubiertos de salmón.</p>
+                    <div class="price">$289</div>
+                    <div class="buttons">
+                        <button class="buy" onclick="comprarAhora('Sushi Premium', 289)">Comprar</button>
+                        <button class="cart" onclick="agregarProducto('Sushi Premium', 289)">🛒 Agregar</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" data-name="Rollito California" data-category="sushi" data-price="179">
+                <div class="favorite" onclick="favorito(this)">🤍</div>
+                <img src="https://images.unsplash.com/photo-1611143669185-af224c5e3252?w=500&auto=format&fit=crop&q=60" alt="California Roll">
+                <div class="info">
+                    <h3>Rollito California</h3>
+                    <p>Clásico rollo con surimi, pepino, aguacate y una capa de ajonjolí tostado.</p>
+                    <div class="price">$179</div>
+                    <div class="buttons">
+                        <button class="buy" onclick="comprarAhora('Rollito California', 179)">Comprar</button>
+                        <button class="cart" onclick="agregarProducto('Rollito California', 179)">🛒 Agregar</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" data-name="Pastel de Chocolate" data-category="postres" data-price="99">
+                <div class="favorite" onclick="favorito(this)">🤍</div>
+                <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=500&auto=format&fit=crop&q=60" alt="Pastel de Chocolate">
+                <div class="info">
+                    <h3>Pastel de Chocolate</h3>
+                    <p>Fudge húmedo artesanal cubierto e infundido con chocolate belga.</p>
+                    <div class="price">$99</div>
+                    <div class="buttons">
+                        <button class="buy" onclick="comprarAhora('Pastel de Chocolate', 99)">Comprar</button>
+                        <button class="cart" onclick="agregarProducto('Pastel de Chocolate', 99)">🛒 Agregar</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" data-name="Helado Artesanal" data-category="postres" data-price="75">
+                <div class="favorite" onclick="favorito(this)">🤍</div>
+                <img src="https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=500&auto=format&fit=crop&q=60" alt="Helado">
+                <div class="info">
+                    <h3>Helado Artesanal</h3>
+                    <p>Tres bolas de helado cremoso (fresa, vainilla y chocolate) con toppings.</p>
+                    <div class="price">$75</div>
+                    <div class="buttons">
+                        <button class="buy" onclick="comprarAhora('Helado Artesanal', 75)">Comprar</button>
+                        <button class="cart" onclick="agregarProducto('Helado Artesanal', 75)">🛒 Agregar</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" data-name="Malteada Oreo" data-category="bebidas" data-price="89">
+                <div class="favorite" onclick="favorito(this)">🤍</div>
+                <img src="https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=500&auto=format&fit=crop&q=60" alt="Malteada Oreo">
+                <div class="info">
+                    <h3>Malteada Oreo</h3>
+                    <p>Helado cremoso de vainilla batido con leche entera y trozos de galleta Oreo.</p>
+                    <div class="price">$89</div>
+                    <div class="buttons">
+                        <button class="buy" onclick="comprarAhora('Malteada Oreo', 89)">Comprar</button>
+                        <button class="cart" onclick="agregarProducto('Malteada Oreo', 89)">🛒 Agregar</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" data-name="Soda Italiana" data-category="bebidas" data-price="55">
+                <div class="favorite" onclick="favorito(this)">🤍</div>
+                <img src="https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=500&auto=format&fit=crop&q=60" alt="Soda Italiana">
+                <div class="info">
+                    <h3>Soda Italiana</h3>
+                    <p>Refrescante agua mineral con jarabe artesanal sabor frutos rojos y hielo.</p>
+                    <div class="price">$55</div>
+                    <div class="buttons">
+                        <button class="buy" onclick="comprarAhora('Soda Italiana', 55)">Comprar</button>
+                        <button class="cart" onclick="agregarProducto('Soda Italiana', 55)">🛒 Agregar</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="testimonios" style="background: #eef2f5;">
+        <h2 class="title">⭐ Lo que dicen nuestros clientes</h2>
+        <div class="testimonials-grid">
+            <div class="testimonial-card">
+                <div class="stars">⭐⭐⭐⭐⭐</div>
+                <p>"La simulación de entrega es súper rápida y la interfaz se ve genial en modo oscuro. ¡Me encantó la pizza suprema!"</p>
+                <h4 style="margin-top:15px; color:#ff5722;">- Carlos Gómez</h4>
+            </div>
+            <div class="testimonial-card">
+                <div class="stars">⭐⭐⭐⭐⭐</div>
+                <p>"Un proyecto escolar increíble. El sistema para guardar cosas en el carrito funciona a la perfección."</p>
+                <h4 style="margin-top:15px; color:#ff5722;">- Valeria Mendoza</h4>
+            </div>
+            <div class="testimonial-card">
+                <div class="stars">⭐⭐⭐⭐⭐</div>
+                <p>"Las hamburguesas se ven deliciosas en el catálogo. Un diseño web muy limpio y moderno."</p>
+                <h4 style="margin-top:15px; color:#ff5722;">- Juan Pablo</h4>
+            </div>
+        </div>
+    </section>
+
+    <section id="promociones" style="background: linear-gradient(135deg, #ff5722, #e64a19); color: white; text-align: center;">
+        <h2 class="title" style="color: white; margin-bottom: 20px;">🎉 Promoción Especial de Alumnos</h2>
+        <p style="font-size: 24px;">¡Usa el código de descuento <strong style="background:white; color:#ff5722; padding:5px 15px; border-radius:8px;">ALUMNO10</strong> en la pasarela para ahorrar 10%!</p>
+    </section>
+
+    <section id="contacto">
+        <h2 class="title">📞 Contacto y Soporte</h2>
+        <div class="contact-container">
+            <div class="contact-info">
+                <h3>¿Tienes dudas sobre la plataforma?</h3>
+                <p>Nuestra plataforma de simulación escolar está lista para ayudarte en tus entregas.</p>
+                <p style="margin-top: 15px;"><strong>📍 Ubicación:</strong> cetac 12 </p>
+                <p><strong>📧 Email:</strong> contacto@foodexpress.proyectovirtual</p>
+            </div>
+            <form id="contactForm" onsubmit="event.preventDefault(); alert('¡Mensaje enviado con éxito en la simulación!'); this.reset();">
+                <input type="text" placeholder="Tu Nombre" required>
+                <input type="email" placeholder="Tu Correo Electrónico" required>
+                <textarea placeholder="¿Qué nos quieres comentar?" rows="5" required></textarea>
+                <button type="submit">Enviar Mensaje</button>
+            </form>
+        </div>
+    </section>
+
+    <div class="modal" id="checkoutModal">
+        <div class="modal-box">
+            <h3>🛒 Finalizar Pedido</h3>
+            <p>Introduce los datos para procesar el pedido simulado:</p>
+            
+            <div class="coupon-section">
+                <input type="text" id="couponInput" placeholder="Código de cupón (ALUMNO10)">
+                <button type="button" onclick="aplicarCupon()">Aplicar</button>
+            </div>
+            <p id="couponMessage" style="font-size:13px; font-weight:bold; color:#22c55e; margin-top:-5px; display:none;">¡Cupón aplicado con éxito! -10%</p>
+
+            <h4 style="margin: 5px 0 15px 0; font-size:18px;">Total a pagar: $<span id="modalTotal">0</span></h4>
+
+            <form onsubmit="procesarCompra(event)">
+                <input type="text" placeholder="Nombre Completo" required>
+                <input type="text" placeholder="Dirección de tu casa" required>
+                <select required>
+                    <option value="" disabled selected>Método de Pago Simulada</option>
+                    <option value="efectivo">Efectivo al recibir</option>
+                    <option value="tarjeta">Tarjeta de Crédito Simulada</option>
+                </select>
+                <div class="modal-buttons">
+                    <button type="button" class="cancelar" onclick="cerrarModal()">Cancelar</button>
+                    <button type="submit" class="confirmar">Confirmar Orden</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast">¡Producto agregado!</div>
+
+    <footer>
+        <div class="footer-grid">
+            <div>
+                <h3>🍔 FoodExpress</h3>
+                <p>hojo es un Simulador interactivo web avanzado desarrollado como trabajo de proyecto tecnológico escolar.</p>
+            </div>
+            <div>
+                <h3>Secciones</h3>
+                <a href="#inicio">Inicio</a>
+                <a href="#categorias">Categorías</a>
+                <a href="#productos">Productos</a>
+                <a href="#testimonios">Reseñas</a>
+            </div>
+            <div>
+                <h3>Desarrollo</h3>
+                <p>Diseñado con HTML estructural limpio, CSS adaptativo (Responsive Design) y lógica dinámica mediante Vanilla JavaScript.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Carrito de compras global
+        let carrito = [];
+        let descuentoAplicado = false;
+        let totalOriginal = 0;
+
+        // Alternar el Modo Oscuro
+        function toggleDark() {
+            document.body.classList.toggle('dark');
+            const btn = document.querySelector('.icon-btn:nth-child(1)');
+            if (document.body.classList.contains('dark')) {
+                btn.innerText = '☀️';
+            } else {
+                btn.innerText = '🌙';
+            }
+        }
+
+        // Desplegar/Ocultar Carrito Lateral
+        function toggleCart() {
+            const panel = document.getElementById('cartPanel');
+            panel.classList.toggle('active');
+        }
+
+        // Sistema de Me Gusta (Corazón)
+        function favorito(elemento) {
+            elemento.classList.toggle('active');
+            if (elemento.classList.contains('active')) {
+                elemento.innerText = '❤️';
+                elemento.style.background = '#ffebee';
+            } else {
+                elemento.innerText = '🤍';
+                elemento.style.background = 'white';
+            }
+        }
+
+        // Mostrar Alerta Flotante (Toast)
+        function mostrarToast(mensaje) {
+            const toast = document.getElementById('toast');
+            toast.innerText = mensaje;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2500);
+        }
+
+        // Meter un plato al carrito
+        function agregarProducto(nombre, precio) {
+            carrito.push({ nombre, precio });
+            actualizarCarrito();
+            mostrarToast(`¡${nombre} añadido al pedido!`);
+        }
+
+        // Quitar un plato del carrito
+        function eliminarDelCarrito(index) {
+            carrito.splice(index, 1);
+            actualizarCarrito();
+        }
+
+        // Renderizar y calcular totales del carrito
+        function actualizarCarrito() {
+            const counter = document.getElementById('cartCounter');
+            const container = document.getElementById('cartItems');
+            const totalSpan = document.getElementById('cartTotal');
+
+            counter.innerText = carrito.length;
+
+            if (carrito.length === 0) {
+                container.innerHTML = '<p style="text-align:center;color:gray;margin-top:20px;">Tu carrito está vacío</p>';
+                totalSpan.innerText = '0';
+                totalOriginal = 0;
+                return;
+            }
+
+            container.innerHTML = '';
+            totalOriginal = 0;
+
+            carrito.forEach((producto, index) => {
+                totalOriginal += producto.precio;
+                
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'cart-item';
+                itemDiv.innerHTML = `
+                    <div>
+                        <strong>${producto.nombre}</strong><br>
+                        <small style="color: #ff5722; font-weight:600;">$${producto.precio}</small>
+                    </div>
+                    <span class="cart-item-remove" onclick="eliminarDelCarrito(${index})">✖</span>
+                `;
+                container.appendChild(itemDiv);
+            });
+
+            totalSpan.innerText = totalOriginal;
+        }
+
+        // Botón directo "Comprar" en las tarjetas
+        function comprarAhora(nombre, precio) {
+            carrito = [{ nombre, precio }];
+            actualizarCarrito();
+            abrirCheckout();
+        }
+
+        // Lanzar modal de pago con totales
+        function abrirCheckout() {
+            if (carrito.length === 0) {
+                alert('¡El carrito no tiene productos todavía!');
+                return;
+            }
+            descuentoAplicado = false;
+            document.getElementById('couponInput').value = '';
+            document.getElementById('couponMessage').style.display = 'none';
+            document.getElementById('modalTotal').innerText = totalOriginal;
+            document.getElementById('checkoutModal').style.display = 'flex';
+        }
+
+        // Cerrar modal de pago
+        function cerrarModal() {
+            document.getElementById('checkoutModal').style.display = 'none';
+        }
+
+        // Validar y aplicar el cupón escolar en tiempo real
+        function aplicarCupon() {
+            const input = document.getElementById('couponInput').value.trim();
+            const msg = document.getElementById('couponMessage');
+            const totalModalSpan = document.getElementById('modalTotal');
+
+            if (input === 'ALUMNO10') {
+                if (!descuentoAplicado) {
+                    let totalConDescuento = Math.round(totalOriginal * 0.9);
+                    totalModalSpan.innerText = totalConDescuento;
+                    descuentoAplicado = true;
+                    msg.style.color = '#22c55e';
+                    msg.innerText = '¡Cupón ALUMNO10 aplicado! Descuento del 10% hecho.';
+                    msg.style.display = 'block';
+                } else {
+                    alert('El cupón ya fue aplicado a esta orden.');
+                }
+            } else {
+                msg.style.color = '#ef4444';
+                msg.innerText = 'Cupón inválido o expirado.';
+                msg.style.display = 'block';
+            }
+        }
+
+        // Procesar compra y limpiar variables
+        function procesarCompra(event) {
+            event.preventDefault();
+            const finalTotal = document.getElementById('modalTotal').innerText;
+            alert(`🍔 ¡Pedido recibido con éxito por FoodExpress!\n\nTotal simulado cobrado: $${finalTotal}.\n¡Muchas gracias por usar mi app escolar!`);
+            carrito = [];
+            actualizarCarrito();
+            cerrarModal();
+            if (document.getElementById('cartPanel').classList.contains('active')) {
+                toggleCart();
+            }
+        }
+
+        // Filtros laterales/superiores por categorías de atributos
+        function filtrarCategoria(categoria) {
+            const tarjetas = document.querySelectorAll('.card');
+            tarjetas.forEach(tarjeta => {
+                const catTarjeta = tarjeta.getAttribute('data-category');
+                if (categoria === 'all' || catTarjeta === categoria) {
+                    tarjeta.style.display = 'block';
+                } else {
+                    tarjeta.style.display = 'none';
+                }
+            });
+        }
+
+        // Buscador dinámico de texto por teclado o botón
+        function buscarProducto() {
+            const textoBuscado = document.getElementById('searchBox').value.toLowerCase().trim();
+            const tarjetas = document.querySelectorAll('.card');
+            
+            tarjetas.forEach(tarjeta => {
+                const nombreProducto = tarjeta.getAttribute('data-name').toLowerCase();
+                if (nombreProducto.includes(textoBuscado)) {
+                    tarjeta.style.display = 'block';
+                } else {
+                    tarjeta.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>
